@@ -1,0 +1,47 @@
+# C++ build
+build/
+bin/
+obj/
+out/
+*.o
+fastcarp
+test_runner
+*.so
+*.a
+*.exe
+*.dll
+*.obj
+*.lo
+*.la
+*.dylib
+
+# IDE / editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+#  Virtual environments
+.venv/
+.venv.*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and env
+*.log
+.env
+.env.*
+
+# Universal
+*.tmp
+*.bak
+*.cache
+
+# Documentação interna / specs (não versionar no repo público)
+specs/
+.cursor/
+.specify/
+*.pdf
