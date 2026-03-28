@@ -7,7 +7,7 @@
 TEST_CASE("Switch inverts segment between duplicate arc", "[switch]") {
     Digraph G;
     G.n = 4;
-    G.arcs = { {0,1,1,1,true,false}, {1,2,1,1,true,false}, {2,0,1,1,true,false}, {0,1,1,1,true,false} };
+    G.arcs = { {0,1,1,1,1,true,false}, {1,2,1,1,1,true,false}, {2,0,1,1,1,true,false}, {0,1,1,1,1,true,false} };
     G.outAdj = { {0,3}, {1}, {2}, {} };
 
     GiantTour gt;
@@ -44,7 +44,7 @@ TEST_CASE("Switch returns false when segment contains unidirectional arc", "[swi
     // Arc 0 at index 0 and 2; segment = [1]. Arc 1 is oneWay -> invertible false, no inversion.
     Digraph G;
     G.n = 3;
-    G.arcs = { {0,1,1,1,true,false}, {1,2,1,1,true,true}, {2,0,1,1,true,false} };  // arc 1 oneWay
+    G.arcs = { {0,1,1,1,1,true,false}, {1,2,1,1,1,true,true}, {2,0,1,1,1,true,false} };  // arc 1 oneWay
     G.outAdj = { {0}, {1}, {2} };
     GiantTour gt;
     gt.arcs = { 0, 1, 0 };  // duplicate arc 0, segment [1] contains oneWay arc

@@ -1,27 +1,26 @@
 #include "catch2.hpp"
 #include "InstanceLoader.hpp"
 
-TEST_CASE("InstanceLoader loads small BEN", "[loader]") {
+TEST_CASE("InstanceLoader loads small .dat", "[loader]") {
     Digraph G;
     int depot = 0;
     double capacity = 0;
-    bool ok = loadInstance("tests/fixtures/small.ben", G, depot, capacity);
+    bool ok = loadInstance("tests/fixtures/small.dat", G, depot, capacity);
 
     REQUIRE(ok);
     REQUIRE(depot == 1);
     REQUIRE(capacity == 10.0);
-    REQUIRE(G.arcs.size() >= 3u);
+    REQUIRE(G.n >= 3);
+    REQUIRE(G.arcs.size() >= 4u);
+    int numRequired = 0;
+    for (const auto& a : G.arcs) if (a.required) ++numRequired;
+    REQUIRE(numRequired == 3);
 }
 
-TEST_CASE("InstanceLoader sets oneWay for arcs with U suffix", "[loader][oneway]") {
+TEST_CASE("InstanceLoader rejects missing file", "[loader]") {
     Digraph G;
     int depot = 0;
     double capacity = 0;
-    bool ok = loadInstance("tests/fixtures/small_oneway.ben", G, depot, capacity);
-
-    REQUIRE(ok);
-    REQUIRE(G.arcs.size() >= 3u);
-    REQUIRE(G.arcs[0].oneWay == true);   // first arc ( 1 , 2 ) 5 3 U
-    REQUIRE(G.arcs[1].oneWay == false);
-    REQUIRE(G.arcs[2].oneWay == false);
+    bool ok = loadInstance("tests/fixtures/nonexistent.dat", G, depot, capacity);
+    REQUIRE(!ok);
 }

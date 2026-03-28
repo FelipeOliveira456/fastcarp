@@ -7,10 +7,10 @@ TEST_CASE("Split splits route by demand capacity", "[split]") {
     Digraph G;
     G.n = 4;
     G.arcs = {
-        {0, 1, 2.0, 3.0, true},
-        {1, 2, 2.0, 4.0, true},
-        {2, 3, 2.0, 2.0, true},
-        {3, 0, 2.0, 1.0, true}
+        {0, 1, 2.0, 3.0, 2.0, true, false},
+        {1, 2, 2.0, 4.0, 2.0, true, false},
+        {2, 3, 2.0, 2.0, 2.0, true, false},
+        {3, 0, 2.0, 1.0, 2.0, true, false}
     };
     G.outAdj = { {0}, {1}, {2}, {3} };
 
@@ -31,7 +31,7 @@ TEST_CASE("Split splits route by demand capacity", "[split]") {
 TEST_CASE("Split single arc under capacity returns one route", "[split]") {
     Digraph G;
     G.n = 2;
-    G.arcs = { {0, 1, 1.0, 2.0, true} };
+    G.arcs = { {0, 1, 1.0, 2.0, 1.0, true, false} };
     G.outAdj = { {0}, {} };
     Route r;
     r.arcs = {0};

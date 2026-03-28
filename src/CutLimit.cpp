@@ -27,8 +27,10 @@ std::vector<Route> CutLimit::splitDistrict(const GiantTour& gt,
             r.arcs.assign(gt.arcs.begin() + start, gt.arcs.begin() + safety + 1);
             r.demand = safetyDemand;
             double costSum = 0.0;
-            for (int j = start; j <= safety; ++j)
-                costSum += G.arcs[gt.arcs[j]].cost;
+            for (int j = start; j <= safety; ++j) {
+                const Arc& a = G.arcs[gt.arcs[j]];
+                costSum += (a.serviceCost > 0 ? a.serviceCost : a.cost);
+            }
             r.duration = costSum;
             routes.push_back(r);
 
@@ -46,7 +48,7 @@ std::vector<Route> CutLimit::splitDistrict(const GiantTour& gt,
         for (int i = start; i <= district.end; ++i) {
             const Arc& a = G.arcs[gt.arcs[i]];
             if (a.required) d += a.demand;
-            costSum += a.cost;
+            costSum += (a.serviceCost > 0 ? a.serviceCost : a.cost);
         }
         r.demand = d;
         r.duration = costSum;

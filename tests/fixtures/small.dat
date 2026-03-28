@@ -1,0 +1,21 @@
+Name:		small
+Optimal value:	-1
+#Vehicles:	1
+Capacity:	10
+Depot Node:	1
+#Nodes:		3
+#Edges:		3
+#Arcs:		0
+#Required E:	3
+#Required A:	0
+
+ReE.	FROM N.	TO N.	T. COST	DEMAND	S. COST
+E1	1	2	5	3	6
+E2	2	3	4	2	5
+E3	3	1	6	4	8
+
+EDGE	FROM N.	TO N.	T. COST
+
+ReA.	FROM N.	TO N.	T. COST	DEMAND	S. COST
+
+ARC	FROM N.	TO N.	T. COST

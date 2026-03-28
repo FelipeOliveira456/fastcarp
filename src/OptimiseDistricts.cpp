@@ -29,7 +29,7 @@ std::vector<Route> OptimiseDistricts::run(GiantTour& gt, const District& distric
         for (int aIdx : fullRoute.arcs) {
             const Arc& a = G.arcs[aIdx];
             if (a.required) fullRoute.demand += a.demand;
-            fullRoute.duration += a.cost;
+            fullRoute.duration += (a.serviceCost > 0 ? a.serviceCost : a.cost);
         }
         routes = splitter.splitRoute(fullRoute, G);
 

@@ -1,0 +1,22 @@
+Name:          <Instance name>
+Optimal value: <Optimal value, -1 if unknown>
+#Vehicles:     <Max. number of vehicles, -1 if unconstrained>
+Capacity:      <Vehicle capacity Q>
+Depot:         <Index of depot node>
+#Nodes:        <number of nodes>
+#Edges:        <number of edges>
+#Arcs:         <number of arcs> 
+#Required E:   <number of required edges>
+#Required A:   <number of required arcs>
+
+% Required edges: Ek i j q_ij c_ij s_ij  
+EDGE INDEX, FROM NODE, TO NODE, TRAVERSAL COST, DEMAND, SERVICE COST 
+
+% Non-required edges: NrEl i j c_ij 
+EDGE INDEX, FROM NODE, TO NODE, TRAVERSAL COST
+
+% Required arcs: Ar i j q_ij c_ij
+ARC INDEX, FROM NODE, TO NODE, TRAVERSAL COST, DEMAND, SERVICE COST 
+
+% Non-required arcs: NrAs i j c_ij
+ARC INDEX, FROM NODE, TO NODE, TRAVERSAL COST

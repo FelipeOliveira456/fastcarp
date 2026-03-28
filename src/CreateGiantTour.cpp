@@ -39,15 +39,19 @@ void CreateGiantTour::mergeDeadEndChains() {
 void CreateGiantTour::buildRequiredComponents(std::vector<int>& compOf,
                                               int& numComps, int nNodes) {
     std::vector<std::vector<int>> undirected(nNodes);
+    std::vector<char> hasRequired(nNodes, 0);
     for (const auto& a : G.arcs) {
         if (!a.required) continue;
         if (a.from < nNodes && a.to < nNodes) {
             undirected[a.from].push_back(a.to);
             undirected[a.to].push_back(a.from);
+            hasRequired[a.from] = 1;
+            hasRequired[a.to] = 1;
         }
     }
 
     for (int i = 0; i < nNodes; ++i) {
+        if (!hasRequired[i]) continue;
         if (compOf[i] != -1) continue;
         std::stack<int> st;
         st.push(i);
@@ -75,11 +79,48 @@ bool CreateGiantTour::connectComponents(const std::vector<int>& compOf,
 
     minCost[0] = 0.0;
 
+    auto runMultiSourceDijkstra = [&](int comp,
+                                      std::vector<double>& dist,
+                                      std::vector<int>& sourceOf) {
+        dist.assign(nNodes, INF);
+        sourceOf.assign(nNodes, -1);
+        std::priority_queue<std::pair<double, int>> pq;
+
+        for (int node = 0; node < nNodes; ++node) {
+            if (compOf[node] != comp) continue;
+            dist[node] = 0.0;
+            sourceOf[node] = node;
+            pq.push({0.0, node});
+        }
+
+        while (!pq.empty()) {
+            const double curDist = -pq.top().first;
+            const int u = pq.top().second;
+            pq.pop();
+            if (curDist > dist[u]) continue;
+            if (u < 0 || u >= static_cast<int>(G.outAdj.size())) continue;
+
+            for (int arcId : G.outAdj[u]) {
+                if (arcId < 0 || arcId >= static_cast<int>(G.arcs.size())) continue;
+                const Arc& a = G.arcs[arcId];
+                if (a.to < 0 || a.to >= nNodes) continue;
+                const double nd = curDist + a.cost;
+                if (nd < dist[a.to]) {
+                    dist[a.to] = nd;
+                    sourceOf[a.to] = sourceOf[u];
+                    pq.push({-nd, a.to});
+                }
+            }
+        }
+    };
+
     for (int it = 0; it < numComps; ++it) {
         int c = -1;
         for (int i = 0; i < numComps; ++i)
             if (!used[i] && (c == -1 || minCost[i] < minCost[c]))
                 c = i;
+        if (c == -1) return false;
+        if (it > 0 && minCost[c] == INF) return false;
 
         used[c] = true;
 
@@ -90,21 +131,30 @@ bool CreateGiantTour::connectComponents(const std::vector<int>& compOf,
                 G.arcs.push_back(G.arcs[arcId]);
         }
 
+        std::vector<double> dist;
+        std::vector<int> sourceOf;
+        runMultiSourceDijkstra(c, dist, sourceOf);
+
+        std::vector<double> bestDist(numComps, INF);
+        std::vector<int> bestFrom(numComps, -1);
+        std::vector<int> bestTo(numComps, -1);
+        for (int v = 0; v < nNodes; ++v) {
+            int targetComp = compOf[v];
+            if (targetComp < 0 || used[targetComp] || targetComp == c) continue;
+            if (dist[v] >= INF || sourceOf[v] < 0) continue;
+            if (dist[v] < bestDist[targetComp]) {
+                bestDist[targetComp] = dist[v];
+                bestFrom[targetComp] = sourceOf[v];
+                bestTo[targetComp] = v;
+            }
+        }
+
         for (int i = 0; i < numComps; ++i) {
             if (used[i]) continue;
-            double best = INF;
-            int bu = -1, bv = -1;
-            for (int u = 0; u < nNodes; ++u) if (compOf[u] == c)
-                for (int v = 0; v < nNodes; ++v) if (compOf[v] == i) {
-                    double d = shortestPathCost(u, v);
-                    if (d < best) {
-                        best = d; bu = u; bv = v;
-                    }
-                }
-            if (best < INF && best < minCost[i]) {
-                minCost[i] = best;
-                parentU[i] = bu;
-                parentV[i] = bv;
+            if (bestDist[i] < minCost[i]) {
+                minCost[i] = bestDist[i];
+                parentU[i] = bestFrom[i];
+                parentV[i] = bestTo[i];
             }
         }
     }

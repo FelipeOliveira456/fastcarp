@@ -19,7 +19,7 @@ std::vector<Route> Split::splitRoute(const Route& route, const Digraph& G) {
         }
         cur.arcs.push_back(aIdx);
         if (a.required) cur.demand += a.demand;
-        cur.duration += a.cost;
+        cur.duration += (a.serviceCost > 0 ? a.serviceCost : a.cost);
     }
 
     if (!cur.arcs.empty()) result.push_back(cur);
